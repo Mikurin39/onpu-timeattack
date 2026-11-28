@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音符タイムアタック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F3EC;
+  --paper:#FFFDF8;
+  --ink:#1E1C19;
+  --gray:#6E6A62;
+  --line:#DAD4C7;
+  --accent:#0E6B5A;
+  --accent-soft:#DCEDE8;
+  --wrong:#C23A2B;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans JP","BIZ UDPGothic",system-ui,sans-serif;
+  font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:32px 24px 64px}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:40px}
+.brand{font-weight:900;font-size:22px;letter-spacing:.02em}
+.brand small{font-weight:500;font-size:14px;color:var(--gray);margin-left:12px;letter-spacing:0}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--accent);font-weight:700;border-bottom:2px solid currentColor}
+
+/* ---------- login ---------- */
+.login{max-width:420px;margin:40px auto 0}
+.login h1{font-size:28px;margin:0 0 8px}
+.login p.lead{color:var(--gray);margin:0 0 28px}
+.field{display:block;margin-bottom:18px}
+.field span{display:block;font-size:14px;font-weight:700;color:var(--gray);margin-bottom:6px}
+.field input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}
+.field input:focus{outline:none;border-color:var(--ink)}
+.formmsg{min-height:1.7em;font-size:15px;margin:4px 0 12px}
+.formmsg.err{color:var(--wrong)}
+.confirm{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:0 0 16px}
+.userbar{display:flex;align-items:baseline;gap:20px}
+.userbar .who{font-size:15px;color:var(--gray)}
+.userbar .who b{color:var(--ink)}
+.plain{background:none;border:0;padding:0;font-size:14px;color:var(--gray);text-decoration:underline}
+
+/* ---------- timeline ---------- */
+.tl{margin:0 0 40px;padding:0;list-style:none}
+.tl .day{font-size:12px;font-weight:700;color:var(--gray);margin:16px 0 4px;letter-spacing:.04em}
+.tl .day:first-child{margin-top:0}
+.tl li.row{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tl li.row b{font-weight:700}
+.tl li.row .n{color:var(--accent);font-weight:700}
+.sync{font-size:13px;color:var(--gray);margin:8px 0 0}
+.sync.err{color:var(--wrong)}
+
+/* ---------- home ---------- */
+.home-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:56px}
+.step-label{font-size:14px;color:var(--gray);font-weight:700;margin:0 0 10px;letter-spacing:.04em}
+.block{margin-bottom:36px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 20px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.courses{border-top:1.5px solid var(--ink)}
+.course{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:16px;width:100%;
+  text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 4px}
+.course .clef{font-family:"Noto Music","Apple Symbols",serif;font-size:46px;line-height:1;text-align:center;color:var(--gray)}
+.course .t{font-size:20px;font-weight:700;display:block}
+.course .d{font-size:14px;color:var(--gray)}
+.course .mark{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.course[aria-pressed="true"] .clef{color:var(--accent)}
+.course[aria-pressed="true"] .mark{border:7px solid var(--accent)}
+
+.modes{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.mode{background:var(--paper);border:0;border-right:1.5px solid var(--ink);padding:12px 8px;text-align:center}
+.mode:last-child{border-right:0}
+.mode b{display:block;font-size:16px}
+.mode span{font-size:13px;color:var(--gray)}
+.mode[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mode[aria-pressed="true"] span{color:#cfcac0}
+.opt{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--gray)}
+.opt input{width:18px;height:18px;accent-color:var(--accent)}
+.modenote{font-size:14px;color:var(--gray);margin:10px 0 0}
+
+.start{width:100%;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:18px;font-size:20px;font-weight:900;letter-spacing:.06em}
+.start:hover{filter:brightness(1.08)}
+.rule{font-size:14px;color:var(--gray);margin-top:10px}
+
+.side h2{font-size:16px;margin:0 0 12px}
+
+.tscroll{overflow-x:auto}
+table.rank{width:100%;border-collapse:collapse;font-size:15px}
+table.rank th.r{text-align:right}
+table.rank th{white-space:nowrap;font-size:12px;color:var(--gray);font-weight:700;text-align:left;padding:6px 8px;border-bottom:1.5px solid var(--ink)}
+table.rank td{padding:9px 8px;border-bottom:1px solid var(--line)}
+table.rank td.r{text-align:right}
+table.rank tr.me td{background:var(--accent-soft);font-weight:700}
+.pos{font-weight:900;width:36px}
+.muted{color:var(--gray)}
+.empty{color:var(--gray);font-size:14px;padding:16px 0}
+
+/* ---------- game ---------- */
+.hud{display:flex;align-items:center;gap:32px;border-bottom:1.5px solid var(--ink);padding-bottom:12px;margin-bottom:12px}
+.hud .item{display:flex;flex-direction:column;line-height:1.2}
+.hud .item small{font-size:12px;color:var(--gray);font-weight:700}
+.hud .item b{font-size:28px;font-weight:900}
+.hud .item.miss b{color:var(--wrong)}
+.hud .grow{flex:1}
+.quit{background:none;border:1.5px solid var(--line);border-radius:8px;padding:6px 14px;font-size:14px;color:var(--gray)}
+.progress{height:4px;background:var(--line);border-radius:2px;margin-bottom:24px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+
+.stage{position:relative;display:grid;grid-template-columns:1fr 220px;align-items:center;gap:24px;
+  background:var(--paper);border-radius:16px;padding:28px 24px 16px;min-height:260px}
+.staff svg{width:100%;height:auto;display:block}
+.clefname{position:absolute;left:24px;top:14px;font-size:13px;font-weight:700;color:var(--gray)}
+.answer{text-align:center}
+.answer .big{font-size:96px;font-weight:900;line-height:1;color:var(--accent)}
+.answer .sub{font-size:15px;color:var(--gray);margin-top:10px;min-height:1.7em}
+.answer .wait{font-size:15px;color:var(--gray)}
+.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.flash-ok{animation:ok .5s}
+@keyframes ok{from{background:var(--accent-soft)}to{background:var(--paper)}}
+.countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:900;background:var(--paper);border-radius:16px;color:var(--accent)}
+
+.status{display:flex;align-items:center;gap:10px;margin:16px 0 10px;font-size:15px;color:var(--gray);min-height:28px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:var(--accent);animation:pulse 1.4s infinite}
+.dot.err{background:var(--wrong)}
+@keyframes pulse{50%{opacity:.35}}
+.heard{color:var(--ink);font-weight:700}
+
+/* ---------- keyboard ---------- */
+.kb-wrap{position:relative;margin-top:4px;padding-top:34px}
+.kb{position:relative;height:170px;user-select:none;-webkit-user-select:none}
+.wk,.bk{position:absolute;top:0;border:0;padding:0}
+.wk{height:100%;background:#fff;border:1px solid #B9B2A4;border-radius:0 0 6px 6px;z-index:1}
+.wk:hover{background:#F1EEE6}
+.bk{height:60%;background:#24221F;border-radius:0 0 4px 4px;z-index:2}
+.bk:hover{background:#3b3833}
+.kb.readonly .wk,.kb.readonly .bk{cursor:default}
+.kb.readonly .wk:hover{background:#fff}
+.kb.readonly .bk:hover{background:#24221F}
+.wk .lab{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:var(--gray);font-weight:700;pointer-events:none}
+.wk.middle .lab{color:var(--accent)}
+.wk.middle::after{content:"";position:absolute;left:50%;bottom:34px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--accent)}
+.wk.hit{background:var(--accent)!important;border-color:var(--accent)}
+.wk.hit .lab{color:#fff}
+.wk.miss,.bk.miss{background:var(--wrong)!important}
+.wk.press{background:#E6E1D6!important}
+.pin{position:absolute;top:0;transform:translateX(-50%);background:var(--accent);color:#fff;font-weight:900;font-size:15px;
+  padding:2px 10px;border-radius:6px;white-space:nowrap;z-index:3}
+.pin::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--accent)}
+.kb-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-top:6px}
+
+/* ---------- result / ranking ---------- */
+.result-head{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:48px;align-items:end;border-bottom:1.5px solid var(--ink);padding-bottom:20px;margin-bottom:28px}
+.result-head .item small{display:block;font-size:13px;color:var(--gray);font-weight:700}
+.result-head .item b{font-size:44px;font-weight:900;line-height:1.1}
+.result-head .item.score b{color:var(--accent)}
+.result-msg{font-size:18px;font-weight:700;margin:0 0 4px}
+.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:var(--paper);border-radius:10px;padding:12px 22px;font-weight:700}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs{display:flex;gap:0;border-bottom:1.5px solid var(--line);margin-bottom:16px}
+.tab{background:none;border:0;padding:10px 18px;font-weight:700;color:var(--gray);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tab[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filters .chip{padding:5px 14px;font-size:14px}
+.vs{display:flex;gap:40px;margin-bottom:28px;flex-wrap:wrap}
+.vs .p small{display:block;font-size:13px;color:var(--gray);font-weight:700}
+.vs .p b{font-size:28px;font-weight:900}
+.vs .p.lead b{color:var(--accent)}
+h1.page{font-size:28px;margin:0 0 20px}
+
+@media (max-width:760px){
+  .wrap{padding:20px 16px 48px}
+  .top{margin-bottom:24px}
+  .home-grid{grid-template-columns:1fr;gap:16px}
+  .stage{grid-template-columns:1fr;padding:34px 12px 12px}
+  .brand{font-size:19px}
+  .top{flex-wrap:wrap;gap:8px}
+  .brand small{display:none}
+  .userbar{width:100%;justify-content:space-between}
+  .answer .big{font-size:64px}
+  .hud{gap:18px}
+  .hud .grow{display:none}
+  .top .linkbtn{white-space:nowrap}
+  .mode b{font-size:13px}
+  .brand small{display:block;margin:0}
+  .stage{min-height:0}
+  .hud .item b{font-size:22px}
+  .kb{height:120px}
+  .wk .lab{font-size:9px}
+  .result-head{grid-template-columns:repeat(3,auto);gap:20px}
+  .result-head .item b{font-size:30px}
+  .modes .mode span{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">音符タイムアタック<small>20問をどれだけ早く読めるか</small></div>
+    <div class="userbar hidden" id="userbar">
+      <span class="who"><b id="meName"></b> さん　<button class="plain" id="logoutBtn">ログアウト</button></span>
+      <button class="linkbtn" id="toRanking">ランキングを見る</button>
+    </div>
+  </header>
+
+  <!-- ============ LOGIN ============ -->
+  <main id="login" class="hidden">
+    <form class="login" id="loginForm" autocomplete="on">
+      <h1>はじめましょう</h1>
+      <p class="lead">ニックネームとパスワードで入ります。はじめての人は、そのまま新しく登録できます。どのパソコンからでも同じ記録が見られます。</p>
+      <label class="field"><span>ニックネーム（12文字まで）</span><input id="lgName" name="username" maxlength="12" autocomplete="username" required></label>
+      <label class="field"><span>パスワード（4文字以上）</span><input id="lgPass" name="password" type="password" minlength="4" autocomplete="current-password" required></label>
+      <div class="confirm hidden" id="lgConfirm"></div>
+      <p class="formmsg" id="lgMsg"></p>
+      <button class="start" id="lgBtn" type="submit">入る</button>
+    </form>
+  </main>
+
+  <!-- ============ HOME ============ -->
+  <main id="home">
+    <div class="home-grid">
+      <div>
+        <section class="block">
+          <p class="step-label">1　コースをえらぶ</p>
+          <div class="courses" id="courses">
+            <button class="course" data-course="treble" aria-pressed="true">
+              <span class="clef">𝄞</span>
+              <span><span class="t">ト音記号コース</span><span class="d">右手で弾く高いほうの音（真ん中のドから2オクターブ上のドまで）</span></span>
+              <span class="mark"></span>
+            </button>
+            <button class="course" data-course="bass" aria-pressed="false">
+              <span class="clef">𝄢</span>
+              <span><span class="t">ヘ音記号コース</span><span class="d">左手で弾く低いほうの音（低いミから真ん中のドまで）</span></span>
+              <span class="mark"></span>
+            </button>
+            <button class="course" data-course="random" aria-pressed="false">
+              <span class="clef">𝄞𝄢</span>
+              <span><span class="t">ランダムコース</span><span class="d">ト音とヘ音がまざって出る</span></span>
+              <span class="mark"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="block">
+          <p class="step-label">2　答え方をえらぶ</p>
+          <div class="modes" id="modes">
+            <button class="mode" data-mode="click" aria-pressed="true"><b>鍵盤をクリック</b><span>画面の鍵盤を押す</span></button>
+            <button class="mode" data-mode="voice" aria-pressed="false"><b>声で答える</b><span>「ミ」と言う</span></button>
+            <button class="mode" data-mode="midi" aria-pressed="false"><b>ピアノをつなぐ</b><span>本物の鍵盤で弾く</span></button>
+          </div>
+          <p class="modenote" id="modenote"></p>
+          <label class="opt" id="octOpt"><input type="checkbox" id="octFree"> オクターブ違いでも正解にする（つなぐピアノの鍵盤が少ないとき用）</label>
+        </section>
+
+        <button class="start" id="startBtn">スタート</button>
+                <p class="rule">20問の合計タイムを競います。まちがえるとブブー（1回 +2秒）。正解するまで次へ進みません。</p>
+      </div>
+
+      <aside class="side">
+        <h2>みんなの練習</h2>
+        <ul class="tl" id="timeline"></ul>
+        <h2 id="sideTitle">ベスト記録</h2>
+        <div id="sideRank"></div>
+        <p class="sync" id="syncMsg"></p>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ============ GAME ============ -->
+  <main id="game" class="hidden">
+    <div class="hud">
+      <div class="item"><small>問題</small><b class="num" id="hudQ">1 / 20</b></div>
+      <div class="item"><small>タイム</small><b class="num" id="hudT">0:00.0</b></div>
+      <div class="item miss"><small>ミス</small><b class="num" id="hudM">0</b></div>
+      <div class="grow muted" id="hudWho"></div>
+      <button class="quit" id="quitBtn">やめる</button>
+    </div>
+    <div class="progress"><i id="prog"></i></div>
+
+    <div class="stage" id="stage">
+      <div class="clefname" id="clefName"></div>
+      <div class="staff" id="staff"></div>
+      <div class="answer" id="answer"></div>
+      <div class="countdown hidden" id="countdown">3</div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="kb-wrap">
+      <div class="kb" id="kb"></div>
+      <div class="kb-legend"><span>低い音</span><span>● ＝ 真ん中のド</span><span>高い音</span></div>
+    </div>
+  </main>
+
+  <!-- ============ RESULT ============ -->
+  <main id="result" class="hidden">
+    <p class="result-msg" id="resMsg"></p>
+    <p class="muted" id="resSub" style="margin:0 0 24px"></p>
+    <p class="sync" id="resSync" style="margin:-16px 0 20px"></p>
+    <div class="result-head">
+      <div class="item"><small>タイム</small><b class="num" id="resT"></b></div>
+      <div class="item"><small>ミス</small><b class="num" id="resM"></b></div>
+      <div class="item score"><small>記録（タイム＋ミス×2秒）</small><b class="num" id="resS"></b></div>
+    </div>
+    <h2 style="font-size:18px;margin:0 0 12px" id="resRankTitle"></h2>
+    <div id="resRank"></div>
+    <div class="actions">
+      <button class="btn primary" id="againBtn">もう一回</button>
+      <button class="btn" id="homeBtn">コースをえらび直す</button>
+      <button class="btn" id="resToRanking">ランキング全体を見る</button>
+    </div>
+  </main>
+
+  <!-- ============ RANKING ============ -->
+  <main id="ranking" class="hidden">
+    <h1 class="page">ランキング</h1>
+    <div class="tabs" id="rkCourse">
+      <button class="tab" data-course="treble" aria-pressed="true">ト音記号</button>
+      <button class="tab" data-course="bass" aria-pressed="false">ヘ音記号</button>
+      <button class="tab" data-course="random" aria-pressed="false">ランダム</button>
+    </div>
+    <div class="filters" id="rkMode">
+      <button class="chip" data-mode="all" aria-pressed="true">すべての答え方</button>
+      <button class="chip" data-mode="click" aria-pressed="false">鍵盤クリック</button>
+      <button class="chip" data-mode="voice" aria-pressed="false">声</button>
+      <button class="chip" data-mode="midi" aria-pressed="false">ピアノ</button>
+      <span style="width:16px"></span>
+      <button class="chip" data-oct="0" aria-pressed="true">オクターブも正確に</button>
+      <button class="chip" data-oct="1" aria-pressed="false">オクターブ自由</button>
+    </div>
+    <div class="vs" id="rkVs"></div>
+    <div id="rkTable"></div>
+    <div class="actions"><button class="btn" id="rkBack">もどる</button></div>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= constants ================= */
+const NAMES = ['ド','レ','ミ','ファ','ソ','ラ','シ'];
+const SEMI  = [0,2,4,5,7,9,11];
+const TOTAL = 20;
+const PENALTY_MS = 2000;
+const REVEAL_MS = 1200;
+const KB_LO = 14;   // C2
+const KB_HI = 42;   // C6
+const MIDDLE_C = 28;
+const COURSES = {
+  treble:{label:'ト音記号', range:[28,42]},   // C4〜C6
+  bass:  {label:'ヘ音記号', range:[16,28]},   // E2〜C4
+  random:{label:'ランダム'}
+};
+const MODES = {click:'鍵盤クリック', voice:'声', midi:'ピアノ'};
+const MODE_NOTES = {
+  click:'画面下の鍵盤を、音符と同じ高さの場所でクリックします。●が真ん中のドです。',
+  voice:'マイクを使います。音符を見て「ミ」のように声で答えます。近い音に聞こえても正解にします。うまく聞き取れないときは、画面の鍵盤を押しても答えられます（Chrome か Edge で使えます）。',
+  midi:'電子ピアノや MIDI キーボードを USB でつないでから押してください。音符と同じ高さの鍵盤を弾きます。'
+};
+const stepToMidi = s => 12*(Math.floor(s/7)+1) + SEMI[s%7];
+const letterOf = s => ((s%7)+7)%7;
+
+/* ================= server ================= */
+// 公開したら Apps Script のウェブアプリ URL をここに入れる
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyZNe1JXQqufvbIuyJOqk84hDURy31kjI0Z_zltTORVEaRT-N3JP2FaP3H_aP13MKXyNw/exec';
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API_URL = LOCAL ? '/api' : GAS_URL;
+async function api(action, data={}){
+  let j;
+  try{
+    const res = await fetch(API_URL, {method:'POST', body: JSON.stringify({action, ...data})});
+    if(!res.ok) throw new Error(res.status);
+    j = await res.json();
+  }catch(_){
+    const e = new Error('サーバーにつながりません。インターネットを確かめてください。'); e.code = 'net'; throw e;
+  }
+  if(j.error){ const e = new Error(j.error); e.code = j.code || 'server'; throw e; }
+  return j;
+}
+function lsGet(k, d){ try{ const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+let auth = lsGet('onpu-auth', null);          // {name, token}
+const db = {records: lsGet('onpu-cache', [])}; // みんなの記録（サーバーの写し）
+let pending = lsGet('onpu-pending', []);       // 送れなかった記録
+const last = lsGet('onpu-last', {});
+
+const sel = {
+  course: last.course || 'treble',
+  mode:   last.mode || 'click',
+  octFree: !!last.octFree
+};
+
+// 保留中の記録は「記録ID」ごとに管理する（送れたものだけ消す）
+function savePending(){ lsSet('onpu-pending', pending); }
+function dropPending(id){ pending = pending.filter(p => p.rec.id!==id); savePending(); }
+function isTransient(e){ return e.code==='net' || e.code==='server'; }
+let flushing = null;
+function flushPending(){
+  if(flushing) return flushing;           // 同時に2回走らせない
+  flushing = (async () => {
+    for(const p of [...pending]){
+      if(!p || !p.rec || !p.token){ continue; }
+      try{ await api('record', {token:p.token, rec:p.rec}); dropPending(p.rec.id); }
+      catch(e){ if(!isTransient(e)) dropPending(p.rec.id); }  // 中身で断られた分だけ捨てる
+    }
+  })().finally(() => { flushing = null; });
+  return flushing;
+}
+let boardSeq = 0;
+async function refreshBoard(){
+  const seq = ++boardSeq;
+  try{
+    await flushPending();
+    const j = await api('board');
+    if(seq!==boardSeq) return;               // 古い応答は使わない
+    const server = j.records || [];
+    const ids = new Set(server.map(r => r.id));
+    db.records = server.concat(pending.map(p => p.rec).filter(r => !ids.has(r.id)));
+    lsSet('onpu-cache', db.records);
+    setSync('');
+  }catch(e){
+    if(seq!==boardSeq) return;
+    setSync('記録の読み込みに失敗しました。インターネットにつながっているか確かめてください。', true);
+  }
+  if(!$('home').classList.contains('hidden')) renderSide();
+  if(!$('ranking').classList.contains('hidden')) renderRanking();
+}
+function setSync(msg, err){
+  const el = $('syncMsg'); if(!el) return;
+  el.textContent = msg + (pending.length ? `（まだ送れていない記録が ${pending.length} 件あります。次に開いたとき自動で送ります）` : '');
+  el.classList.toggle('err', !!err || pending.length>0);
+}
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+function show(id){ ['login','home','game','result','ranking'].forEach(s => $(s).classList.toggle('hidden', s!==id)); window.scrollTo(0,0); }
+function fmt(ms){
+  const t = Math.max(0, Math.floor(ms/100));
+  const m = Math.floor(t/600), s = Math.floor(t/10)%60, d = t%10;
+  return `${m}:${String(s).padStart(2,'0')}.${d}`;
+}
+function fmtJa(ms){
+  const t = Math.floor(ms/100);
+  const m = Math.floor(t/600), s = Math.floor(t/10)%60, d = t%10;
+  return (m ? `${m}分` : '') + `${s}.${d}秒`;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function setPressed(container, attr, val){
+  container.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr]===val)));
+}
+function dateStr(ts){ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()}`; }
+
+/* ================= sound ================= */
+let actx = null;
+function audio(){
+  if(!actx){ const C = window.AudioContext || window.webkitAudioContext; if(C) actx = new C(); }
+  if(actx && actx.state==='suspended') actx.resume();
+  return actx;
+}
+function tone(freq, start, dur, type='sine', vol=.25){
+  const a = audio(); if(!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = freq;
+  const t0 = a.currentTime + start;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g).connect(a.destination);
+  o.start(t0); o.stop(t0+dur+0.02);
+}
+function pinpon(){ tone(1318.5,0,.32,'sine',.28); tone(1046.5,.16,.55,'sine',.28); }
+function bubu(){ tone(130,0,.14,'square',.12); tone(130,.18,.34,'square',.12); }
+
+/* ================= home ================= */
+function renderHome(){
+  $('meName').textContent = auth ? auth.name : '';
+  setPressed($('courses'),'course',sel.course);
+  setPressed($('modes'),'mode',sel.mode);
+  $('modenote').textContent = MODE_NOTES[sel.mode];
+  $('octOpt').classList.toggle('hidden', sel.mode!=='midi');
+  $('octFree').checked = sel.octFree;
+  renderSide();
+}
+$('courses').addEventListener('click', e => { const b=e.target.closest('[data-course]'); if(!b) return; sel.course=b.dataset.course; renderHome(); });
+$('modes').addEventListener('click', e => { const b=e.target.closest('[data-mode]'); if(!b) return; sel.mode=b.dataset.mode; renderHome(); });
+$('octFree').onchange = e => { sel.octFree = e.target.checked; renderSide(); };
+
+function sorted(course, mode, octFree){
+  return db.records
+    .filter(r => r.course===course && (mode==='all' || r.mode===mode) && (octFree===undefined || !!r.octFree===!!octFree))
+    .sort((a,b) => a.score-b.score || a.time-b.time || a.date-b.date);
+}
+function bestByPlayer(list){
+  const m = new Map();
+  for(const r of list) if(!m.has(r.name)) m.set(r.name, r);
+  return m;
+}
+function renderSide(){
+  renderTimeline();
+  const oct = sel.mode==='midi' && sel.octFree;
+  $('sideTitle').textContent = `${COURSES[sel.course].label}コース・${MODES[sel.mode]}${oct?'（オクターブ自由）':''}のベスト`;
+  const best = bestByPlayer(sorted(sel.course, sel.mode, oct));
+  const rows = [...best.values()];
+  if(!rows.length){ $('sideRank').innerHTML = `<p class="empty">まだ記録がありません。最初の記録を作りましょう。</p>`; return; }
+  $('sideRank').innerHTML = rankTable(rows.slice(0,8), null, false);
+}
+function dayKey(ts){ const d = new Date(ts); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+function dayLabel(ts){
+  const today = dayKey(Date.now()), yest = dayKey(Date.now()-864e5), k = dayKey(ts);
+  if(k===today) return '今日'; if(k===yest) return '昨日';
+  const d = new Date(ts); return `${d.getMonth()+1}月${d.getDate()}日`;
+}
+function fmtStudy(ms){
+  const m = Math.round(ms/60000);
+  if(m<1) return `${Math.max(1, Math.round(ms/1000))}秒`;
+  if(m<60) return `${m}分`;
+  return `${Math.floor(m/60)}時間${m%60 ? (m%60)+'分' : ''}`;
+}
+function renderTimeline(){
+  // 日ごと・人ごとに「何回・何分」をまとめる（直近7日）
+  const since = new Date().setHours(0,0,0,0) - 6*864e5;
+  const groups = new Map();
+  for(const r of db.records){
+    if(r.date < since) continue;
+    const k = dayKey(r.date)+'|'+r.name;
+    const g = groups.get(k) || {name:r.name, date:r.date, count:0, ms:0, latest:0};
+    g.count++; g.ms += r.playMs || r.time || 0; g.latest = Math.max(g.latest, r.date);
+    groups.set(k, g);
+  }
+  const rows = [...groups.values()].sort((a,b) => b.latest - a.latest);
+  if(!rows.length){ $('timeline').innerHTML = `<li class="empty">この1週間はまだだれも練習していません。</li>`; return; }
+  let html = '', lastDay = '';
+  for(const g of rows.slice(0,14)){
+    const lab = dayLabel(g.latest);
+    if(lab!==lastDay){ html += `<li class="day">${lab}</li>`; lastDay = lab; }
+    html += `<li class="row"><b>${esc(g.name)}</b>さんが <span class="n">${g.count}回・${fmtStudy(g.ms)}</span> 練習しました</li>`;
+  }
+  $('timeline').innerHTML = html;
+}
+function rankTable(rows, highlightId, withMode=true){
+  return `<div class="tscroll"><table class="rank"><thead><tr><th>順位</th><th>名前</th><th class="r">記録</th><th class="r">タイム</th><th class="r">ミス</th>${withMode?'<th>答え方</th>':''}<th>日付</th></tr></thead><tbody>`
+    + rows.map((r,i) => `<tr class="${r.id===highlightId?'me':''}"><td class="pos">${i+1}</td><td>${esc(r.name)}</td><td class="r num">${fmt(r.score)}</td><td class="r num muted">${fmt(r.time)}</td><td class="r num muted">${r.misses}</td>${withMode?`<td class="muted">${MODES[r.mode]}${r.octFree?'（オクターブ自由）':''}</td>`:''}<td class="muted">${dateStr(r.date)}</td></tr>`).join('')
+    + `</tbody></table></div>`;
+}
+
+/* ================= staff (SVG) ================= */
+const GAP = 16, BOTTOM = 134, NOTE_X = 230;
+const BASE = {treble:30, bass:18}; // bottom line: E4 / G2
+let noteSeq = 0;
+function staffSVG(clef, step, color){
+  const pos = step - BASE[clef];
+  const y = BOTTOM - pos*GAP/2;
+  let s = `<svg viewBox="0 18 380 160" role="img" aria-label="${clef==='treble'?'ト音記号':'ヘ音記号'}の音符">`;
+  for(let i=0;i<5;i++){ const ly = BOTTOM - i*GAP; s += `<line x1="10" x2="370" y1="${ly}" y2="${ly}" stroke="#1E1C19" stroke-width="1.6"/>`; }
+  s += `<line x1="10" x2="10" y1="${BOTTOM-4*GAP}" y2="${BOTTOM}" stroke="#1E1C19" stroke-width="1.6"/>`;
+  if(clef==='treble') s += `<text x="16" y="${BOTTOM-GAP}" font-family="Noto Music, Apple Symbols, serif" font-size="${GAP*4}" fill="#1E1C19">𝄞</text>`;
+  else s += `<text x="18" y="${BOTTOM-3*GAP+43}" font-family="Noto Music, Apple Symbols, serif" font-size="${GAP*4}" fill="#1E1C19">𝄢</text>`;
+  // ledger lines
+  const led = [];
+  for(let p=-2; p>=pos; p-=2) led.push(p);
+  for(let p=10; p<=pos; p+=2) led.push(p);
+  for(const p of led){ const ly = BOTTOM - p*GAP/2; s += `<line x1="${NOTE_X-19}" x2="${NOTE_X+19}" y1="${ly}" y2="${ly}" stroke="#1E1C19" stroke-width="1.6"/>`; }
+  // whole note
+  // 丸の中は「穴」にして、後ろの五線・加線が透けて見えるようにする
+  const mid = 'nh' + (++noteSeq);
+  s += `<defs><mask id="${mid}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="40" height="40"><rect x="-20" y="-20" width="40" height="40" fill="#fff"/><ellipse rx="4.6" ry="7" transform="rotate(-35)" fill="#000"/></mask></defs>`;
+  s += `<g transform="translate(${NOTE_X} ${y})"><ellipse rx="11.5" ry="8" fill="${color}" mask="url(#${mid})"/></g>`;
+  return s + `</svg>`;
+}
+
+/* ================= keyboard ================= */
+const whiteSteps = []; for(let s=KB_LO;s<=KB_HI;s++) whiteSteps.push(s);
+function buildKeyboard(){
+  const kb = $('kb'); kb.innerHTML = '';
+  const w = 100/whiteSteps.length;
+  whiteSteps.forEach((s,i) => {
+    const k = document.createElement('button');
+    k.className = 'wk' + (s===MIDDLE_C?' middle':'');
+    k.style.left = (i*w)+'%'; k.style.width = w+'%';
+    k.dataset.step = s;
+    k.setAttribute('aria-label', NAMES[letterOf(s)]);
+    if(letterOf(s)===0) k.innerHTML = `<span class="lab">ド</span>`;
+    kb.appendChild(k);
+    const l = letterOf(s);
+    if(s<KB_HI && l!==2 && l!==6){
+      const b = document.createElement('button');
+      b.className = 'bk';
+      b.style.left = ((i+1)*w - w*0.3)+'%'; b.style.width = (w*0.6)+'%';
+      b.dataset.black = stepToMidi(s)+1;
+      b.setAttribute('aria-label','黒鍵');
+      kb.appendChild(b);
+    }
+  });
+}
+buildKeyboard();
+function keyEl(step){ return $('kb').querySelector(`.wk[data-step="${step}"]`); }
+function flashKey(el, cls, ms=350){ if(!el) return; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls), ms); }
+function clearHit(){ $('kb').querySelectorAll('.hit').forEach(e=>e.classList.remove('hit')); document.querySelectorAll('.pin').forEach(p=>p.remove()); }
+function pinKey(step){
+  const el = keyEl(step); if(!el) return;
+  el.classList.add('hit');
+  const pin = document.createElement('div');
+  pin.className = 'pin';
+  pin.textContent = NAMES[letterOf(step)];
+  pin.style.left = `calc(${el.style.left} + ${parseFloat(el.style.width)/2}%)`;
+  $('kb').parentElement.appendChild(pin);
+}
+$('kb').addEventListener('pointerdown', e => {
+  if(G.mode==='midi' || G.phase!=='ask') return;   // 声のときも鍵盤で答えられる
+  const w = e.target.closest('.wk'), b = e.target.closest('.bk');
+  if(b){ judge({black:true}, b); }
+  else if(w){ judge({step:+w.dataset.step}, w); }
+});
+
+/* ================= game ================= */
+const G = {phase:'idle'};
+function makeQuestions(course){
+  const qs = []; let prev = null;
+  while(qs.length < TOTAL){
+    const clef = course==='random' ? (Math.random()<.5?'treble':'bass') : course;
+    const [lo,hi] = COURSES[clef].range;
+    const step = lo + Math.floor(Math.random()*(hi-lo+1));
+    const key = clef+step;
+    if(key===prev) continue;
+    prev = key; qs.push({clef, step});
+  }
+  return qs;
+}
+function elapsed(){ return G.acc + (G.runSince ? performance.now()-G.runSince : 0); }
+function tick(){
+  if(G.phase==='idle' || G.phase==='done') return;
+  $('hudT').textContent = fmt(elapsed());
+  G.raf = requestAnimationFrame(tick);
+}
+function startGame(){
+  audio();
+  stopInputs();
+  lsSet('onpu-last', {course:sel.course, mode:sel.mode, octFree:sel.octFree});
+  const play = (G.play||0)+1;
+  Object.assign(G, {play, phase:'waiting', mode:sel.mode, course:sel.course, player:auth.name, token:auth.token, startedAt:0,
+    octFree: sel.mode==='midi' && sel.octFree, qs:makeQuestions(sel.course), qi:0, misses:0, acc:0, runSince:0});
+  $('kb').classList.toggle('readonly', G.mode==='midi');
+  $('hudWho').textContent = `${G.player}　${COURSES[G.course].label}コース・${MODES[G.mode]}`;
+  $('hudQ').textContent = `1 / ${TOTAL}`; $('hudM').textContent = '0'; $('hudT').textContent = fmt(0);
+  $('prog').style.width = '0';
+  $('staff').innerHTML = ''; $('clefName').textContent = '';
+  clearHit();
+  $('countdown').classList.add('hidden');
+  show('game');
+  setStatus('', '');
+  const go = () => {
+    if(G.play!==play || G.phase!=='waiting') return;
+    startCountdown = () => {};
+    G.phase = 'countdown';
+    $('answer').innerHTML = '';
+    let n = 3; const cd = $('countdown');
+    cd.classList.remove('hidden'); cd.textContent = n;
+    tone(880,0,.12,'sine',.15);
+    G.cdTimer = setInterval(() => {
+      n--;
+      if(n>0){ cd.textContent = n; tone(880,0,.12,'sine',.15); }
+      else{ clearInterval(G.cdTimer); cd.classList.add('hidden'); tone(1760,0,.2,'sine',.15); G.startedAt = Date.now(); ask(); G.raf = requestAnimationFrame(tick); }
+    }, 750);
+  };
+  startCountdown = go;
+  if(G.mode==='voice'){
+    $('answer').innerHTML = `<div class="wait">マイクの準備中…<br>許可を聞かれたら「許可」を押してね</div><button class="btn" id="noMicBtn" style="margin-top:14px;font-size:14px">マイクなしで始める<br><small>（鍵盤で答える）</small></button>`;
+    $('noMicBtn').onclick = () => { stopVoice(); setStatus('', ''); go(); };
+    startVoice(play, go);
+  }else if(G.mode==='midi'){
+    $('answer').innerHTML = `<div class="wait">ピアノの準備中…<br>つながると自動で始まります</div>`;
+    startMidi(play, go);
+  }else go();
+}
+function ask(){
+  const q = G.qs[G.qi];
+  G.phase = 'ask';
+  clearHit();
+  $('clefName').textContent = q.clef==='treble' ? 'ト音記号' : 'ヘ音記号';
+  $('staff').innerHTML = staffSVG(q.clef, q.step, '#1E1C19');
+  $('answer').innerHTML = `<div class="wait">${G.mode==='voice'?'声で答えてね<br><small>聞き取りにくいときは鍵盤を押してもOK</small>':G.mode==='midi'?'ピアノで弾いてね':'下の鍵盤を押してね'}</div>`;
+  $('hudQ').textContent = `${G.qi+1} / ${TOTAL}`;
+  G.runSince = performance.now();
+}
+function octaveText(step){
+  const o = Math.floor(step/7) - 4, l = letterOf(step), n = NAMES[l];
+  if(step===MIDDLE_C) return '真ん中のド（●の鍵盤）';
+  if(o===0) return `真ん中のドのすぐ上の${n}`;
+  if(o===1) return l===0 ? '真ん中のドから1つ上のド' : `1つ上のドのすぐ上の${n}`;
+  if(o===2) return '真ん中のドから2つ上のド';
+  if(o===-1) return l===0 ? '真ん中のドから1つ下のド' : `真ん中のドのすぐ下の${n}`;
+  if(o===-2) return `1つ下のドより下の${n}`;
+  return '';
+}
+function judge(input, el){
+  if(G.phase!=='ask') return;
+  const q = G.qs[G.qi];
+  let ok;
+  if(input.black) ok = false;
+  else if(input.letter!==undefined) ok = input.letter===letterOf(q.step);
+  else ok = G.octFree ? letterOf(input.step)===letterOf(q.step) : input.step===q.step;
+
+  if(ok){
+    G.acc += performance.now()-G.runSince; G.runSince = 0;
+    G.phase = 'reveal';
+    pinpon();
+    $('staff').innerHTML = staffSVG(q.clef, q.step, 'var(--accent)');
+    $('answer').innerHTML = `<div class="big">${NAMES[letterOf(q.step)]}</div><div class="sub">${octaveText(q.step)}</div>`;
+    $('stage').classList.remove('flash-ok'); void $('stage').offsetWidth; $('stage').classList.add('flash-ok');
+    pinKey(q.step);
+    $('prog').style.width = ((G.qi+1)/TOTAL*100)+'%';
+    G.revealTimer = setTimeout(() => {
+      G.qi++;
+      if(G.qi>=TOTAL) finish(); else ask();
+    }, REVEAL_MS);
+  }else{
+    G.misses++;
+    $('hudM').textContent = G.misses;
+    bubu();
+    const st = $('stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+    if(el) flashKey(el,'miss');
+  }
+}
+function stopInputs(){
+  G.play = (G.play||0)+1;
+  stopVoice(); stopMidi();
+  clearInterval(G.cdTimer); clearTimeout(G.revealTimer); cancelAnimationFrame(G.raf);
+}
+function quit(){
+  if(G.phase!=='done' && G.phase!=='idle' && !confirm('ここでやめますか？記録は残りません。')) return;
+  stopInputs(); G.phase='idle'; show('home'); renderHome();
+}
+function finish(){
+  G.phase = 'done';
+  stopInputs();
+  const time = Math.round(G.acc), score = time + G.misses*PENALTY_MS;
+  const rec = {id: Date.now().toString(36)+Math.random().toString(36).slice(2,8), name:G.player, course:G.course, mode:G.mode, octFree:G.octFree, time, misses:G.misses, score, playMs: Date.now()-G.startedAt, date:Date.now()};
+  const prevBest = sorted(G.course, G.mode, G.octFree).find(r => r.name===G.player);
+  db.records.push(rec); lsSet('onpu-cache', db.records);
+  sendRecord(rec, G.token);
+  const list = sorted(G.course, G.mode, G.octFree);
+  const rank = list.findIndex(r => r.id===rec.id)+1;
+
+  $('resT').textContent = fmtJa(time);
+  $('resM').textContent = `${G.misses}回`;
+  $('resS').textContent = fmtJa(score);
+  let msg;
+  if(rank===1) msg = `${G.player}さん、1位です！`;
+  else if(!prevBest) msg = `${G.player}さん、はじめての記録です。いまは${rank}位。`;
+  else if(score < prevBest.score) msg = `自己ベスト更新！ ${fmtJa(prevBest.score - score)} 速くなりました。${rank}位です。`;
+  else if(score - prevBest.score < 100) msg = `${rank}位。自己ベストとほぼ同じでした。`;
+  else msg = `${rank}位でした。自己ベストまであと ${fmtJa(score - prevBest.score)}。`;
+  $('resMsg').textContent = msg;
+  $('resSub').textContent = `${COURSES[G.course].label}コース・${MODES[G.mode]}${G.octFree?'（オクターブ自由）':''}`;
+  $('resRankTitle').textContent = `${COURSES[G.course].label}コース・${MODES[G.mode]}${G.octFree?'（オクターブ自由）':''}のランキング`;
+  const top = list.slice(0,10);
+  let html = rankTable(top, rec.id, false);
+  if(rank>10) html += `<p class="muted" style="margin-top:8px">今回の記録は ${rank}位 です。</p>`;
+  $('resRank').innerHTML = html;
+  show('result');
+  setTimeout(() => { tone(1046.5,0,.15,'sine',.2); tone(1318.5,.12,.15,'sine',.2); tone(1568,.24,.4,'sine',.2); }, 100);
+}
+
+async function sendRecord(rec, token){
+  // 先に端末へ保存してから送る（送信中に閉じても消えない）
+  pending.push({rec, token}); savePending();
+  $('resSync').textContent = '記録を送っています…'; $('resSync').classList.remove('err');
+  try{
+    await api('record', {token, rec});
+    dropPending(rec.id);
+    $('resSync').textContent = 'みんなのランキングに記録しました。';
+    refreshBoard();
+  }catch(e){
+    if(isTransient(e)){
+      $('resSync').textContent = 'まだ記録を送れていません（' + e.message + '）。つながったら自動で送ります。';
+    }else{
+      dropPending(rec.id);
+      db.records = db.records.filter(r => r.id!==rec.id); lsSet('onpu-cache', db.records);
+      $('resSync').textContent = e.code==='auth'
+        ? 'ログインが切れていたため記録できませんでした。いったんログアウトして、もう一度入ってください。'
+        : '記録できませんでした：' + e.message;
+    }
+    $('resSync').classList.add('err');
+  }
+}
+
+/* ================= voice ================= */
+const VOICE_MAP = [
+  // [読み, 音]  近い音に聞こえても正解にする（例：「ド」が「と」に聞こえる）
+  ['ふぁ',3],['ふあ',3],['歯',3],['葉',3],['羽',3],['は',3],['ば',3],['ぱ',3],['わ',3],['ふ',3],['fa',3],['far',3],['fah',3],['ha',3],['pa',3],
+  ['ど',0],['と',0],['堂',0],['銅',0],['道',0],['同',0],['土',0],['度',0],['努',0],['戸',0],['都',0],['十',0],['10',0],['do',0],['doe',0],['dough',0],['to',0],['toe',0],['dou',0],
+  ['れ',1],['で',1],['霊',1],['令',1],['0',1],['ね',1],['べ',1],['例',1],['礼',1],['零',1],['re',1],['ray',1],['le',1],['lay',1],
+  ['み',2],['ぴ',2],['美',2],['味',2],['び',2],['に',2],['見',2],['三',2],['実',2],['身',2],['3',2],['mi',2],['me',2],['mee',2],
+  ['そ',4],['ぞ',4],['僧',4],['層',4],['総',4],['ほ',4],['祖',4],['素',4],['so',4],['sew',4],['saw',4],['sol',4],
+  ['ら',5],['な',5],['羅',5],['だ',5],['la',5],['ra',5],['lah',5],
+  ['し',6],['c',6],['しー',6],['ち',6],['じ',6],['ひ',6],['市',6],['氏',6],['四',6],['詩',6],['死',6],['師',6],['史',6],['紙',6],['司',6],['4',6],['si',6],['shi',6],['she',6],['chi',6],['see',6],['ti',6],['tea',6]
+];
+function normalize(t){
+  return t.normalize('NFKC').toLowerCase()
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0)-0x60))
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/[ー〜~、。,.!?！？\s]/g, ' ');
+}
+function lastNote(text){
+  const t = ' '+normalize(text)+' ';
+  let best = null, bestPos = -1;
+  for(const [v,n] of VOICE_MAP){
+    const ascii = /^[a-z]+$/.test(v);
+    let p = -1;
+    if(ascii){
+      const re = new RegExp(`(?:^|[^a-z])${v}(?=[^a-z]|$)`, 'g'); let m;
+      while((m = re.exec(t))) p = m.index;
+    }else p = t.lastIndexOf(v);
+    if(p>bestPos){ bestPos = p; best = n; }
+  }
+  return best;
+}
+// 短い発話（音名だけ）のときだけ判定する。「ありがとうございました」の「し」などを拾わないため
+function noteOf(text){
+  const compact = normalize(text).replace(/\s|です|かな/g,'');
+  if(!compact || compact.length>4) return null;
+  return lastNote(text);
+}
+function inputFail(html){
+  setStatus('err', html);
+  if(G.mode==='voice' && G.phase==='waiting'){
+    $('answer').innerHTML = `<div class="wait">マイクが使えません。<br>鍵盤で答えて続けられます</div><button class="btn" id="noMicBtn" style="margin-top:14px;font-size:14px">鍵盤で答えて始める</button>`;
+    const play = G.play;
+    $('noMicBtn').onclick = () => { if(G.play!==play || G.phase!=='waiting') return; G.phase='waiting'; stopVoice(); startCountdown(); };
+    return;
+  }
+  if(G.mode==='voice') return;  // ゲーム中なら鍵盤で続けられる
+  $('answer').innerHTML = `<div class="wait">この答え方はいま使えません。<br>「やめる」から、ほかの答え方をえらんでね</div>`;
+}
+// 出題の音に「近い聞こえ方」なら正解にする（例：シ を言って「ひ」「C」「ち」に聞こえた）
+const NEAR = {
+  0: ['ど','と','ほ','ぼ','ぽ','こ','ろ','お','土','度','戸','十','10','do','to','doe','toe','dough','dou'],
+  1: ['れ','え','で','ね','べ','め','け','せ','て','へ','例','礼','零','0','re','ray','le','lay','day'],
+  2: ['み','い','ぴ','び','に','ひ','き','り','見','三','3','実','身','mi','me','mee','bee','knee'],
+  3: ['ふぁ','ふあ','は','わ','ば','ぱ','か','ふ','あ','歯','葉','fa','far','fah','ha','pa','four'],
+  4: ['そ','ぞ','ほ','こ','す','ろ','祖','素','so','sew','saw','sol','sou','soul'],
+  5: ['ら','な','だ','わ','や','ま','あ','羅','等','la','ra','lah','na'],
+  6: ['し','ち','じ','ひ','い','き','す','c','g','e','市','氏','四','4','詩','死','si','shi','she','see','chi','ti','tea','g']
+};
+function nearHit(text, target){
+  const t = ' ' + normalize(text) + ' ';
+  const compact = t.replace(/\s|です|かな/g,'');
+  if(!compact || compact.length > 5) return false;
+  return NEAR[target].some(v => /^[a-z]+$/.test(v) ? new RegExp(`(?:^|[^a-z])${v}(?=[^a-z]|$)`).test(t) : compact.includes(v));
+}
+function setStatus(cls, html){
+  $('status').innerHTML = cls==='' && !html ? '' : `<span class="dot ${cls}"></span><span>${html}</span>`;
+}
+let V = null;
+let startCountdown = () => {};
+function startVoice(play, onReady){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ inputFail('このブラウザは声の答えに対応していません。Chrome か Edge で開いてください。'); return; }
+  const v = {rec:new SR(), play, judged:{i:-1,len:0}, finalDone:new Set(), alive:true, ready:false, timer:0};
+  V = v;
+  const r0 = v.rec;
+  r0.lang = 'ja-JP'; r0.continuous = true; r0.interimResults = true; r0.maxAlternatives = 5;
+  // 対応しているブラウザでは、音名を聞き取りやすくするヒントを渡す
+  try{
+    if(window.SpeechRecognitionPhrase && 'phrases' in r0){
+      r0.phrases = ['ド','レ','ミ','ファ','ソ','ラ','シ'].map(w => new SpeechRecognitionPhrase(w, 5.0));
+    }
+  }catch(_){}
+  r0.onstart = () => {
+    if(!v.alive) return;
+    setStatus('on','聞いています… 音の名前を言ってください');
+    if(!v.ready){ v.ready = true; onReady(); }
+  };
+  r0.onresult = e => {
+    if(!v.alive || G.play!==play) return;
+    for(let i=e.resultIndex; i<e.results.length; i++){
+      if(v.finalDone.has(i) || i < v.judged.i) continue;
+      const r = e.results[i];
+      const full = r[0].transcript;
+      const from = i===v.judged.i ? v.judged.len : 0;   // 同じ発話のつづきだけを見る
+      const text = full.slice(from);
+      if(G.phase!=='ask' || !text.trim()){
+        if(G.phase!=='ask') v.judged = {i, len:full.length};
+        if(r.isFinal) v.finalDone.add(i);
+        continue;
+      }
+      setStatus('on', `聞こえた：<span class="heard">${esc(text.trim())}</span>`);
+      const target = letterOf(G.qs[G.qi].step);
+      const n = noteOf(text);
+      // 第2・第3候補に正解があれば正解にする（短い1音は聞き違いが多いため）
+      let hit = n===target;
+      for(let a=0; a<r.length && !hit; a++){ const t = r[a].transcript.slice(from); if(noteOf(t)===target || nearHit(t, target)) hit = true; }
+      if(!r.isFinal){
+        // 途中経過は「正解」のときだけ早めに判定。ミスは確定してから数える
+        if(hit){ v.judged = {i, len:full.length}; judge({letter:target}); }
+        continue;
+      }
+      v.finalDone.add(i);
+      v.judged = {i, len:full.length};
+      if(hit) judge({letter:target});
+      else if(n!==null) judge({letter:n});
+      else setStatus('on', `聞こえた：<span class="heard">${esc(text.trim())}</span>　← 音の名前だけを言ってね`);
+    }
+  };
+  r0.onerror = e => {
+    if(!v.alive) return;
+    if(e.error==='not-allowed' || e.error==='service-not-allowed'){
+      v.alive = false;
+      inputFail('マイクが使えません。アドレスバーの左のアイコンからマイクを「許可」にして、もう一度スタートしてください。');
+    }
+    else if(e.error!=='no-speech' && e.error!=='aborted') setStatus('err',`音声認識のエラー：${esc(e.error)}（自動で再開します）`);
+  };
+  r0.onend = () => {
+    if(!v.alive) return;
+    v.judged = {i:-1,len:0}; v.finalDone = new Set();
+    v.timer = setTimeout(() => {
+      if(!v.alive) return;
+      try{ r0.start(); }catch(err){ inputFail('声の聞き取りが止まりました。「やめる」から入り直してください。'); }
+    }, 150);
+  };
+  try{ r0.start(); }catch(err){ inputFail('声の聞き取りを始められませんでした。'); }
+}
+function stopVoice(){
+  if(!V) return;
+  V.alive = false; clearTimeout(V.timer);
+  try{ V.rec.abort(); }catch(_){}
+  V = null;
+}
+
+/* ================= MIDI ================= */
+let M = null;
+const MIDI_TO_STEP = {}; for(let s=0;s<=70;s++) MIDI_TO_STEP[stepToMidi(s)] = s;
+const lastHit = {};
+function onMidi(e, play){
+  if(G.play!==play || G.mode!=='midi') return;
+  const [st, note, vel] = e.data;
+  if((st & 0xF0)!==0x90 || vel===0) return;
+  const now = performance.now();
+  if(now - (lastHit[note]||0) < 40) return;  // 同じ打鍵が複数ポートから届いたときの二重カウント防止
+  lastHit[note] = now;
+  if(G.phase!=='ask') return;
+  const step = MIDI_TO_STEP[note];
+  if(step===undefined){
+    judge({black:true}, $('kb').querySelector(`.bk[data-black="${note}"]`));
+  }else{
+    const el = keyEl(step);
+    if(el) flashKey(el,'press',200);
+    judge({step}, el);
+  }
+}
+function startMidi(play, onReady){
+  if(!navigator.requestMIDIAccess){ inputFail('このブラウザはピアノ接続に対応していません。パソコンの Chrome か Edge、Android の Chrome で開いてください。'); return; }
+  navigator.requestMIDIAccess().then(a => {
+    if(G.play!==play) return;
+    const m = {a, play, ready:false}; M = m;
+    const bind = () => {
+      if(G.play!==play || M!==m) return;
+      const names = [];
+      a.inputs.forEach(inp => { inp.onmidimessage = e => onMidi(e, play); if(inp.state==='connected') names.push(inp.name); });
+      if(names.length){
+        setStatus('on', `つながっています：<span class="heard">${esc(names.join('、'))}</span>`);
+        if(!m.ready){ m.ready = true; onReady(); }
+      }
+      else setStatus('err', m.ready ? 'ピアノが外れました。つなぎ直してください（タイムは進みます）。' : 'ピアノが見つかりません。USB でつないで電源を入れてください（つなぐと自動で始まります）。');
+    };
+    a.onstatechange = bind; bind();
+  }).catch(() => { if(G.play===play) inputFail('ピアノ接続が許可されませんでした。アドレスバーの左のアイコンから「MIDI デバイス」を許可してください。'); });
+}
+function stopMidi(){
+  if(!M) return;
+  M.a.inputs.forEach(inp => inp.onmidimessage = null); M.a.onstatechange = null;
+  M = null;
+}
+
+/* ================= ranking page ================= */
+const rk = {course:'treble', mode:'all', oct:'0'};
+function renderRanking(){
+  setPressed($('rkCourse'),'course',rk.course);
+  setPressed($('rkMode'),'mode',rk.mode);
+  setPressed($('rkMode'),'oct',rk.oct);
+  const list = sorted(rk.course, rk.mode, rk.oct==='1');
+  const best = [...bestByPlayer(list).values()];
+  $('rkVs').innerHTML = best.length ? best.slice(0,4).map((r,i) =>
+    `<div class="p ${i===0?'lead':''}"><small>${esc(r.name)} のベスト${i===0?'（トップ）':''}</small><b class="num">${fmtJa(r.score)}</b></div>`).join('') : '';
+  $('rkTable').innerHTML = list.length ? rankTable(list.slice(0,20), null, true) : `<p class="empty">このコースの記録はまだありません。</p>`;
+}
+$('rkCourse').addEventListener('click', e => { const b=e.target.closest('[data-course]'); if(!b) return; rk.course=b.dataset.course; renderRanking(); });
+$('rkMode').addEventListener('click', e => { const b=e.target.closest('[data-mode],[data-oct]'); if(!b) return; if(b.dataset.oct) rk.oct=b.dataset.oct; else rk.mode=b.dataset.mode; renderRanking(); });
+function openRanking(course, mode, oct){ rk.course = course||sel.course; rk.mode = mode||'all'; rk.oct = oct ? '1' : '0'; renderRanking(); show('ranking'); refreshBoard(); }
+
+/* ================= wiring ================= */
+$('startBtn').onclick = startGame;
+$('quitBtn').onclick = quit;
+$('againBtn').onclick = startGame;
+$('homeBtn').onclick = () => { show('home'); renderHome(); refreshBoard(); };
+$('toRanking').onclick = () => {
+  if(['ask','reveal','countdown','waiting'].includes(G.phase)){ if(!confirm('ゲームをやめてランキングを見ますか？')) return; stopInputs(); G.phase='idle'; }
+  openRanking();
+};
+$('resToRanking').onclick = () => openRanking(G.course, G.mode, G.octFree);
+$('rkBack').onclick = () => { show('home'); renderHome(); refreshBoard(); };
+document.addEventListener('keydown', e => { if(e.key==='Escape' && !$('game').classList.contains('hidden')) quit(); });
+
+/* ================= login ================= */
+let lgNeedConfirm = '';
+$('lgName').addEventListener('input', () => { lgNeedConfirm=''; $('lgConfirm').classList.add('hidden'); $('lgBtn').textContent='入る'; });
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('lgName').value.trim(), pass = $('lgPass').value;
+  const msg = $('lgMsg'); msg.className = 'formmsg'; msg.textContent = '';
+  if(!name){ msg.textContent = 'ニックネームを入れてください。'; msg.classList.add('err'); return; }
+  if(pass.length<4){ msg.textContent = 'パスワードは4文字以上にしてください。'; msg.classList.add('err'); return; }
+  $('lgBtn').disabled = true; msg.textContent = '確認しています…';
+  try{
+    let j;
+    if(lgNeedConfirm===name) j = await api('register', {name, pass});
+    else j = await api('login', {name, pass});
+    if(j.needRegister){
+      lgNeedConfirm = name;
+      $('lgConfirm').innerHTML = `「<b>${esc(name)}</b>」はまだ登録されていません。この名前とパスワードで新しく登録しますか？<br><span class="muted">パスワードは忘れないようにメモしてください。</span>`;
+      $('lgConfirm').classList.remove('hidden');
+      $('lgBtn').textContent = 'この名前で登録して入る';
+      msg.textContent = '';
+    }else{
+      auth = {name:j.name, token:j.token}; lsSet('onpu-auth', auth);
+      $('lgPass').value = ''; lgNeedConfirm = '';
+      $('lgConfirm').classList.add('hidden'); $('lgBtn').textContent='入る'; msg.textContent='';
+      enterApp();
+    }
+  }catch(err){
+    if(err.code==='taken'){ lgNeedConfirm=''; $('lgConfirm').classList.add('hidden'); $('lgBtn').textContent='入る'; }
+    msg.textContent = err.message;
+    msg.classList.add('err');
+  }finally{ $('lgBtn').disabled = false; }
+});
+function enterApp(){
+  $('userbar').classList.remove('hidden');
+  show('home'); renderHome(); refreshBoard();
+}
+$('logoutBtn').onclick = () => {
+  if(['ask','reveal','countdown','waiting'].includes(G.phase)){ if(!confirm('ゲームをやめてログアウトしますか？')) return; }
+  stopInputs(); G.phase = 'idle';
+  auth = null; try{ localStorage.removeItem('onpu-auth'); }catch(e){}
+  $('userbar').classList.add('hidden');
+  show('login'); $('lgName').focus();
+};
+
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && auth && ['idle','done'].includes(G.phase||'idle')) refreshBoard(); });
+window.addEventListener('online', () => { if(auth) refreshBoard(); });
+if(auth && auth.token) enterApp(); else show('login');
+})();
+</script>
+</body>
+</html>
