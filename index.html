@@ -697,7 +697,7 @@ function ask(){
   clearHit();
   $('clefName').textContent = q.clef==='treble' ? 'ト音記号' : 'ヘ音記号';
   $('staff').innerHTML = staffSVG(q.clef, q.step, '#1E1C19');
-  $('answer').innerHTML = `<div class="wait">${G.mode==='voice'?'声で答えてね<br><small>聞き取りにくいときは鍵盤を押してもOK</small>':G.mode==='midi'?'ピアノで弾いてね':'下の鍵盤を押してね'}</div>`;
+  $('answer').innerHTML = `<div class="wait">${G.mode==='voice'?'声で答えてね<br><small>「ファー」「シー」と少しのばすと聞き取りやすいよ。鍵盤を押してもOK</small>':G.mode==='midi'?'ピアノで弾いてね':'下の鍵盤を押してね'}</div>`;
   $('hudQ').textContent = `${G.qi+1} / ${TOTAL}`;
   G.runSince = performance.now();
 }
@@ -722,6 +722,7 @@ function judge(input, el){
   if(ok){
     G.acc += performance.now()-G.runSince; G.runSince = 0;
     G.phase = 'reveal';
+    if(G.mode==='voice' && V && V.refresh) setTimeout(() => V && V.refresh(), 50);
     pinpon();
     $('staff').innerHTML = staffSVG(q.clef, q.step, 'var(--accent)');
     $('answer').innerHTML = `<div class="big">${NAMES[letterOf(q.step)]}</div><div class="sub">${octaveText(q.step)}</div>`;
@@ -856,10 +857,10 @@ const NEAR = {
   0: ['ど','と','ほ','ぼ','ぽ','こ','ろ','お','土','度','戸','十','10','do','to','doe','toe','dough','dou'],
   1: ['れ','え','で','ね','べ','め','け','せ','て','へ','例','礼','零','0','re','ray','le','lay','day'],
   2: ['み','い','ぴ','び','に','ひ','き','り','見','三','3','実','身','mi','me','mee','bee','knee'],
-  3: ['ふぁ','ふあ','は','わ','ば','ぱ','か','ふ','あ','歯','葉','fa','far','fah','ha','pa','four'],
+  3: ['ふぁ','ふあ','ふぉ','ほぁ','は','わ','ば','ぱ','か','ふ','あ','ぱー','歯','葉','羽','波','fa','far','fah','ha','pa','four','fur','father','f'],
   4: ['そ','ぞ','ほ','こ','す','ろ','祖','素','so','sew','saw','sol','sou','soul'],
   5: ['ら','な','だ','わ','や','ま','あ','羅','等','la','ra','lah','na'],
-  6: ['し','ち','じ','ひ','い','き','す','c','g','e','市','氏','四','4','詩','死','si','shi','she','see','chi','ti','tea','g']
+  6: ['し','ち','じ','ひ','い','き','す','ち','c','g','e','市','氏','四','4','詩','死','師','紙','歯','si','shi','she','see','sea','shee','chi','ti','tea','key','he']
 };
 function nearHit(text, target){
   const t = ' ' + normalize(text) + ' ';
@@ -887,8 +888,8 @@ function startVoice(play, onReady){
   }catch(_){}
   r0.onstart = () => {
     if(!v.alive) return;
-    setStatus('on','聞いています… 音の名前を言ってください');
-    if(!v.ready){ v.ready = true; onReady(); }
+    v.retries = 0;
+    if(!v.ready){ setStatus('on','聞いています… 音の名前を言ってください'); v.ready = true; onReady(); }
   };
   r0.onresult = e => {
     if(!v.alive || G.play!==play) return;
@@ -932,11 +933,20 @@ function startVoice(play, onReady){
   r0.onend = () => {
     if(!v.alive) return;
     v.judged = {i:-1,len:0}; v.finalDone = new Set();
-    v.timer = setTimeout(() => {
+    const restart = () => {
       if(!v.alive) return;
-      try{ r0.start(); }catch(err){ inputFail('声の聞き取りが止まりました。「やめる」から入り直してください。'); }
-    }, 150);
+      try{ r0.start(); }
+      catch(err){
+        // すぐには再開できないことがあるので、少し待って何回か試す
+        v.retries = (v.retries||0) + 1;
+        if(v.retries <= 5) v.timer = setTimeout(restart, 250);
+        else setStatus('err','声の聞き取りが止まりました。鍵盤で答えるか、「やめる」から入り直してください。');
+      }
+    };
+    v.timer = setTimeout(restart, 0);
   };
+  // 正解のあと（答えを見せている間）に聞き取りを区切り直して、次の問題で新しく聞き始める
+  v.refresh = () => { if(v.alive){ try{ r0.stop(); }catch(_){} } };
   try{ r0.start(); }catch(err){ inputFail('声の聞き取りを始められませんでした。'); }
 }
 function stopVoice(){
